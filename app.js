@@ -346,6 +346,7 @@
     $("personaText").textContent = p.portrait;
     $("personaTags").innerHTML = p.tags.map((t) => `<span class="tag">${t}</span>`).join("");
     lastResult.portrait = p.portrait;
+    lastResult.tags = p.tags;
 
     $("deepGrid").innerHTML = type.deep.map((b) => `<div class="deep-block"><h4><span class="dot"></span>${b[0]}</h4><p>${fill(b[1])}</p></div>`).join("");
     $("adviceList").innerHTML = type.advice.map((a, i) => `<li><span class="ai">${i + 1}</span><span>${fill(a)}</span></li>`).join("");
@@ -427,6 +428,135 @@ ${type.advice.map((a, i) => `${i + 1}. ${fill(a)}`).join("\n")}`;
     try { document.execCommand("copy"); ok(); } catch (e) { tip.textContent = "复制失败，请手动选择文本复制。"; }
     document.body.removeChild(ta);
   }
+
+  /* ---------- 分享卡片（纯 Canvas 手绘，适配深浅色）---------- */
+  const shareCanvas = $("shareCanvas");
+  function tok(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+  function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
+  function roundRect(ctx, x, y, w, h, r) { ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + w, y, x + w, y + h, r); ctx.arcTo(x + w, y + h, x, y + h, r); ctx.arcTo(x, y + h, x, y, r); ctx.arcTo(x, y, x + w, y, r); ctx.closePath(); }
+  function wrapText(ctx, text, maxW) {
+    const chars = Array.from(text), lines = []; let cur = "";
+    for (const ch of chars) { const test = cur + ch; if (ctx.measureText(test).width > maxW && cur) { lines.push(cur); cur = ch; } else cur = test; }
+    if (cur) lines.push(cur); return lines;
+  }
+  function drawRadarStatic(ctx, cx, cy, R, dimPct, accent, line, muted) {
+    const ND = RADAR_ORDER.length;
+    const ang = (i) => -Math.PI / 2 + (i * 2 * Math.PI) / ND;
+    const pt = (i, r) => [cx + Math.cos(ang(i)) * r, cy + Math.sin(ang(i)) * r];
+    for (let ring = 1; ring <= 4; ring++) { ctx.beginPath(); for (let i = 0; i <= ND; i++) { const [x, y] = pt(i % ND, R * ring / 4); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); } ctx.strokeStyle = line; ctx.lineWidth = 1.5; ctx.stroke(); }
+    for (let i = 0; i < ND; i++) { const [x, y] = pt(i, R); ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(x, y); ctx.strokeStyle = line; ctx.stroke(); }
+    ctx.beginPath();
+    RADAR_ORDER.forEach((k, i) => { const [x, y] = pt(i, R * dimPct[k] / 100); i === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y); });
+    ctx.closePath(); ctx.fillStyle = hexA(accent, 0.22); ctx.fill(); ctx.strokeStyle = accent; ctx.lineWidth = 3; ctx.stroke();
+    RADAR_ORDER.forEach((k, i) => {
+      const [x, y] = pt(i, R * dimPct[k] / 100); ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fillStyle = accent; ctx.fill();
+      const [lx, ly] = pt(i, R + 26); ctx.fillStyle = muted; ctx.font = "600 22px " + F; ctx.textAlign = Math.abs(lx - cx) < 14 ? "center" : (lx > cx ? "left" : "right"); ctx.textBaseline = "middle"; ctx.fillText(DIMS[k].name, lx, ly);
+    });
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+  }
+
+  const F = "'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif";
+  function buildShareCard() {
+    if (!lastResult) return null;
+    const s = lastResult, type = TYPES[s.key];
+    const W = 1080, H = 1440, P = 72;
+    shareCanvas.width = W; shareCanvas.height = H;
+    const ctx = shareCanvas.getContext("2d");
+    const dark = isDark();
+    const accent = tok("--accent"), accent2 = tok("--accent-2"), text = tok("--text"), muted = tok("--muted");
+    const bg = dark ? "#16151a" : "#f7f7f9";
+    const line = dark ? "rgba(255,255,255,0.10)" : "rgba(0,0,0,0.08)";
+    const panel = dark ? "rgba(255,255,255,0.05)" : "rgba(255,255,255,0.72)";
+
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = hexA(accent, dark ? 0.18 : 0.10); ctx.beginPath(); ctx.arc(90, 120, 220, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = hexA(accent2, dark ? 0.14 : 0.08); ctx.beginPath(); ctx.arc(1000, 300, 180, 0, Math.PI * 2); ctx.fill();
+
+    let y = P;
+    ctx.textBaseline = "alphabetic"; ctx.textAlign = "left";
+    ctx.fillStyle = accent; ctx.font = "700 34px " + F; ctx.fillText("♥ 依恋罗盘", P, y + 30);
+    ctx.fillStyle = muted; ctx.font = "400 24px " + F; ctx.fillText("恋爱依恋类型测评", P, y + 64);
+    const d = new Date();
+    ctx.textAlign = "right"; ctx.fillStyle = muted; ctx.font = "400 22px " + F;
+    ctx.fillText(d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0"), W - P, y + 30);
+    ctx.textAlign = "left";
+
+    y += 100; ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(P, y); ctx.lineTo(W - P, y); ctx.stroke();
+
+    y += 64; ctx.fillStyle = accent; ctx.font = "600 26px " + F; ctx.fillText("你的依恋类型", P, y);
+    y += 92; ctx.fillStyle = text; ctx.font = "800 76px " + F; ctx.fillText(type.name, P, y);
+    y += 40; ctx.fillStyle = muted; ctx.font = "500 28px " + F; ctx.fillText(type.en, P, y);
+
+    y += 40;
+    const axH = 210; roundRect(ctx, P, y, W - P * 2, axH, 22); ctx.fillStyle = panel; ctx.fill(); ctx.strokeStyle = line; ctx.stroke();
+    const ix = P + 34, barW = W - P * 2 - 68 - 120;
+    let ay = y + 58;
+    ctx.fillStyle = text; ctx.font = "600 28px " + F; ctx.fillText("依恋焦虑", ix, ay);
+    ctx.fillStyle = accent; ctx.textAlign = "right"; ctx.fillText(s.anx + "%", W - P - 34, ay); ctx.textAlign = "left";
+    ay += 22; roundRect(ctx, ix, ay, barW, 16, 8); ctx.fillStyle = line; ctx.fill(); roundRect(ctx, ix, ay, barW * s.anx / 100, 16, 8); ctx.fillStyle = accent; ctx.fill();
+    ay += 64;
+    ctx.fillStyle = text; ctx.font = "600 28px " + F; ctx.fillText("依恋回避", ix, ay);
+    ctx.fillStyle = accent; ctx.textAlign = "right"; ctx.fillText(s.avo + "%", W - P - 34, ay); ctx.textAlign = "left";
+    ay += 22; roundRect(ctx, ix, ay, barW, 16, 8); ctx.fillStyle = line; ctx.fill(); roundRect(ctx, ix, ay, barW * s.avo / 100, 16, 8); ctx.fillStyle = accent2; ctx.fill();
+    y += axH + 40;
+
+    const radarBox = 380;
+    drawRadarStatic(ctx, P + radarBox / 2 + 30, y + radarBox / 2, 150, s.dimPct, accent, line, muted);
+    const tagsX = P + radarBox + 90; let tx = tagsX, ty = y + 40;
+    ctx.font = "600 24px " + F; ctx.textBaseline = "middle";
+    (s.tags || []).forEach((tg) => {
+      const w = ctx.measureText(tg).width + 34;
+      if (tx + w > W - P) { tx = tagsX; ty += 56; }
+      roundRect(ctx, tx, ty - 22, w, 44, 22); ctx.fillStyle = hexA(accent, dark ? 0.22 : 0.14); ctx.fill(); ctx.strokeStyle = hexA(accent, 0.4); ctx.lineWidth = 1; ctx.stroke();
+      ctx.fillStyle = accent; ctx.textAlign = "left"; ctx.fillText(tg, tx + 17, ty + 1); tx += w + 12;
+    });
+    ctx.textBaseline = "alphabetic";
+    y += radarBox + 30;
+
+    ctx.fillStyle = text; ctx.font = "400 30px " + F; ctx.textAlign = "left";
+    const pl = s.portrait ? wrapText(ctx, s.portrait, W - P * 2) : [];
+    pl.slice(0, 4).forEach((ln, i) => { y += 48; ctx.fillText(i === 3 && pl.length > 4 ? ln.replace(/.$/, "…") : ln, P, y); });
+
+    ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(P, H - 120); ctx.lineTo(W - P, H - 120); ctx.stroke();
+    ctx.fillStyle = muted; ctx.font = "400 22px " + F; ctx.textAlign = "left"; ctx.fillText("依恋罗盘 · 自我探索工具，仅供参考，不构成诊断", P, H - 72);
+    ctx.fillStyle = accent; ctx.font = "700 26px " + F; ctx.textAlign = "right"; ctx.fillText("by Hanhanha", W - P, H - 72);
+    ctx.textAlign = "left";
+    return shareCanvas;
+  }
+
+  function getBlob() {
+    return new Promise((res) => {
+      const c = buildShareCard(); if (!c) return res(null);
+      if (c.toBlob) c.toBlob((b) => res(b), "image/png");
+      else { const d = c.toDataURL("image/png"); const bin = atob(d.split(",")[1]); const arr = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i); res(new Blob([arr], { type: "image/png" })); }
+    });
+  }
+  function download(blob) {
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob);
+    a.download = "依恋罗盘-" + TYPES[lastResult.key].name + ".png";
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1500);
+  }
+
+  $("saveBtn").addEventListener("click", async () => {
+    if (!lastResult) return;
+    const tip = $("copyTip"); tip.textContent = "正在生成图片…";
+    const blob = await getBlob();
+    if (blob) { download(blob); tip.textContent = "图片已保存，可直接发给朋友或发到自媒体 ❤"; }
+    else tip.textContent = "生成图片失败，请重试。";
+  });
+
+  $("shareBtn").addEventListener("click", async () => {
+    if (!lastResult) return;
+    const tip = $("copyTip"); tip.textContent = "正在准备分享…";
+    const blob = await getBlob(); if (!blob) { tip.textContent = "生成图片失败，请重试。"; return; }
+    const file = new File([blob], "依恋罗盘-" + TYPES[lastResult.key].name + ".png", { type: "image/png" });
+    const data = { title: "依恋罗盘 · 恋爱依恋类型测评", text: "我的依恋类型是「" + TYPES[lastResult.key].name + "」，来测测你的吧！", files: [file] };
+    if (navigator.canShare && navigator.canShare({ files: [file] }) && navigator.share) {
+      try { await navigator.share(data); tip.textContent = "已唤起分享。"; }
+      catch (err) { if (err && err.name !== "AbortError") { download(blob); tip.textContent = "分享未完成，已改为保存图片到本地。"; } }
+    } else { download(blob); tip.textContent = "当前浏览器不支持图片分享，已改为下载，可手动发送。"; }
+  });
 
   $("restartBtn").addEventListener("click", () => {
     gender = null; BANK = null; answers = new Array(N).fill(null); idx = 0; lastResult = null;
