@@ -1,0 +1,87 @@
+/* =========================================================
+   依恋罗盘 · theme.css — 主题令牌 / 磨砂玻璃 / 深浅色 / 圆角
+   后加载，覆盖 style.css 的同名令牌
+   ========================================================= */
+
+:root {
+  /* 品牌色：粉色单色点缀 */
+  --accent: #e8618c;
+  --accent-2: #f08fb0;
+  --accent-soft: rgba(232, 97, 140, 0.12);
+  --accent-soft-line: rgba(232, 97, 140, 0.32);
+  --accent-glow: rgba(232, 97, 140, 0.28);
+
+  /* 浅色主题令牌 */
+  --bg: #f7f7f9;
+  --text: #26262b;
+  --muted: #7c7c86;
+  --line: rgba(0, 0, 0, 0.08);
+  --glass: rgba(255, 255, 255, 0.62);
+  --soft-2: rgba(0, 0, 0, 0.025);
+  --track: #e9e9ee;
+  --card-grad: linear-gradient(150deg, rgba(255,255,255,.85), rgba(232,97,140,.06));
+  --orb-op: 0.16;
+
+  --radius: 18px;
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --accent: #f07aa1;
+  --accent-2: #c65a86;
+  --accent-soft: rgba(240, 122, 161, 0.16);
+  --accent-soft-line: rgba(240, 122, 161, 0.40);
+  --accent-glow: rgba(240, 122, 161, 0.30);
+
+  --bg: #16151a;
+  --text: #ececf1;
+  --muted: #9a9aa6;
+  --line: rgba(255, 255, 255, 0.10);
+  --glass: rgba(30, 29, 36, 0.55);
+  --soft-2: rgba(255, 255, 255, 0.04);
+  --track: #2a2930;
+  --card-grad: linear-gradient(150deg, rgba(40,38,48,.7), rgba(240,122,161,.10));
+  --orb-op: 0.24;
+  color-scheme: dark;
+}
+
+/* 统一矩形圆角（含交互态） */
+.card, .panel, .notice, .deep-block, .advice-list li, .opt, .type-card { border-radius: var(--radius); }
+
+/* 深色下 hover / 交互态走令牌，避免写死浅色 */
+[data-theme="dark"] .btn-ghost:hover { background: var(--accent-soft); }
+[data-theme="dark"] .choice:hover .k { background: var(--accent-soft); color: var(--accent); }
+[data-theme="dark"] .gchip.sel { color: #1c1319; }
+[data-theme="dark"] .btn-primary { color: #1c1319; }
+[data-theme="dark"] .tt-thumb { color: #1c1319; }
+
+/* 入场动画：内容块错峰浮现 */
+.view.is-active .hero,
+.view.is-active .brief,
+.view.is-active .quiz-head,
+.view.is-active .q-stage,
+.view.is-active .type-card,
+.view.is-active .result-grid > *,
+.view.is-active .deep-panel,
+.view.is-active .advice-panel,
+.view.is-active .result-actions {
+  animation: fadeup .6s cubic-bezier(.2,.7,.2,1) both;
+}
+.view.is-active .brief { animation-delay: .12s; }
+.view.is-active .type-card { animation-delay: .05s; }
+.view.is-active .result-grid > *:nth-child(1) { animation-delay: .12s; }
+.view.is-active .result-grid > *:nth-child(2) { animation-delay: .18s; }
+.view.is-active .deep-panel { animation-delay: .24s; }
+.view.is-active .advice-panel { animation-delay: .30s; }
+.view.is-active .result-actions { animation-delay: .36s; }
+@keyframes fadeup { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
+
+/* 卡片悬浮统一阴影修正 */
+.card:hover { box-shadow: 0 12px 30px rgba(0,0,0,.06); }
+[data-theme="dark"] .card:hover { box-shadow: 0 12px 30px rgba(0,0,0,.4); }
+
+/* 无障碍：尊重减少动效偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
+  .orb { display: none; }
+}

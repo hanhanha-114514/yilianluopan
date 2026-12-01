@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>依恋罗盘 · 恋爱依恋类型测评</title>
+<meta name="description" content="基于成人依恋理论（焦虑 × 回避）的恋爱依恋类型测评，测评前有说明，测评后给出类型卡、六维雷达图与可操作建议。" />
+<script>(function(){try{var t=localStorage.getItem('ax-theme');if(t==='dark'){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}})();</script>
+<link rel="stylesheet" href="style.css" />
+<link rel="stylesheet" href="theme.css" />
+</head>
+<body>
+
+<!-- 加载动画 -->
+<div id="boot" aria-hidden="true">
+  <div class="boot-heart">
+    <svg viewBox="0 0 24 24" width="44" height="44" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.4 2 4.5 5.6 4.5c2 0 3.4 1.2 4.4 2.6 1-1.4 2.4-2.6 4.4-2.6 3.6 0 5.2 3.9 3.6 7.2C19.5 16.4 12 21 12 21z"/></svg>
+  </div>
+  <div class="boot-name">依恋罗盘</div>
+  <div class="boot-bar"><span></span></div>
+</div>
+
+<div class="ambient" aria-hidden="true">
+  <span class="orb orb-a"></span>
+  <span class="orb orb-b"></span>
+  <span class="orb orb-c"></span>
+</div>
+
+<header class="topbar">
+  <div class="brand">
+    <span class="brand-mark">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20s-6-3.7-8-7.4C2.4 10 3.7 7 6.5 7c1.6 0 2.8 1 3.5 2.1C10.7 8 11.9 7 13.5 7c2.8 0 4.1 3 2.5 5.6C18 16.3 12 20 12 20z"/></svg>
+    </span>
+    <span class="brand-text">依恋罗盘</span>
+  </div>
+  <button id="themeToggle" class="theme-toggle" type="button" aria-label="切换深浅色">
+    <span class="tt-track">
+      <span class="tt-thumb">
+        <svg class="tt-sun" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M19 5l-1.5 1.5M6.5 17.5 5 19"/></svg>
+        <svg class="tt-moon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.3 6.3 0 0 0 10.5 10.5z"/></svg>
+      </span>
+    </span>
+  </button>
+</header>
+
+<main id="app">
+
+  <!-- ============ 视图 1：欢迎 + 测评说明 ============ -->
+  <section id="view-intro" class="view is-active">
+    <div class="hero">
+      <span class="eyebrow">成人依恋理论 · 场景化测评 · 焦虑 × 回避 双轴模型</span>
+      <h1 class="hero-title">你会怎样去<em>爱</em>？</h1>
+      <p class="hero-sub">24 个真实恋爱场景，约 3 分钟。在每段关系情境里选出你最像的反应，测出你的依恋类型，读懂你的靠近与退缩从何而来。</p>
+
+      <button id="startBtn" class="btn btn-primary" type="button">开始测评</button>
+      <div class="hero-meta">
+        <span><i></i>24 个场景</span><span><i></i>男女专属题库</span><span><i></i>结果可分享</span>
+      </div>
+    </div>
+
+    <div class="brief">
+      <div class="brief-head">
+        <h2>测评前，请先看这段说明</h2>
+        <p>依恋类型没有“好坏对错”，它描述的是你在关系里习得的、保护自己的一种习惯方式。</p>
+      </div>
+
+      <div class="cards">
+        <article class="card">
+          <span class="card-ico">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+          </span>
+          <h3>它测什么</h3>
+          <p>两条轴：<b>依恋焦虑</b>（有多担心被抛弃、需要被确认）与<b>依恋回避</b>（对亲密和依赖有多不适、想保持距离）。二者交叉得到四种类型。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-ico">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 4.5v9L12 21l-8-4.5v-9z"/><path d="M12 12l8-4.5M12 12v9M12 12 4 7.5"/></svg>
+          </span>
+          <h3>四种类型</h3>
+          <p>安全型、焦虑型、回避型、混乱型。多数人是混合体，只是某种倾向更突出，且会随经历和关系而改变。</p>
+        </article>
+
+        <article class="card">
+          <span class="card-ico">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h4l3 8 4-16 3 8h2"/></svg>
+          </span>
+          <h3>作答原则</h3>
+          <p>请按<b>你在关系中的真实第一反应</b>作答，而不是“应该怎样”。测评开始会让你选性别，题目会分成<b>男生 / 女生两套场景</b>；凭直觉选，结果才贴合你本人。</p>
+        </article>
+      </div>
+
+      <div class="notice">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 2 20h20z"/><path d="M12 10v4M12 17h.01"/></svg>
+        <p>本测评是基于依恋理论的<b>自我探索工具</b>，不能替代心理诊断或治疗。若情绪长期困扰你，请寻求专业人士帮助。答题数据只保存在你自己的浏览器中，不会上传。</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 2：答题 ============ -->
+  <section id="view-quiz" class="view">
+    <div id="genderGate" class="gender-gate">
+      <h2 class="gg-title">开始之前，先选择你的性别</h2>
+      <p class="gg-note">题目分为 <b>男生 / 女生</b> 两套独立场景，按你真实的关系视角来问，结果更贴合你本人。</p>
+      <div class="gender-chips">
+        <button class="gchip" type="button" data-g="male">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="10" cy="14" r="6"/><path d="M15 9l5-5M15 4h5v5"/></svg>
+          <span>我是男生</span>
+        </button>
+        <button class="gchip" type="button" data-g="female">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="M12 15v6M9 19h6"/></svg>
+          <span>我是女生</span>
+        </button>
+      </div>
+    </div>
+
+    <div id="qBody" class="q-body" hidden>
+      <div class="quiz-head">
+        <div class="progress"><span id="progressFill"></span></div>
+        <div class="quiz-count"><b id="qNow">1</b> / <span id="qTotal">24</span></div>
+      </div>
+
+      <div id="qStage" class="q-stage">
+        <div id="qDimTag" class="q-dim"></div>
+        <p id="qText" class="q-text"></p>
+      </div>
+
+      <div class="q-hint">选出最符合你真实反应的那一个 · 选择后会自动进入下一题</div>
+      <div id="optList" class="opt-list"></div>
+
+      <div class="quiz-nav">
+        <button id="prevBtn" class="btn btn-ghost" type="button">上一题</button>
+        <button id="skipBtn" class="btn btn-ghost btn-skip" type="button">跳过</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ 视图 3：结果 ============ -->
+  <section id="view-result" class="view">
+    <div class="result-wrap">
+      <!-- 类型卡 -->
+      <article class="type-card" id="typeCard">
+        <div class="tc-badge">你的依恋类型</div>
+        <h2 class="tc-name" id="typeName"></h2>
+        <div class="tc-en" id="typeEn"></div>
+        <div class="tc-axes">
+          <div class="axis">
+            <div class="axis-top"><span>依恋焦虑</span><b id="anxPct"></b></div>
+            <div class="axis-bar"><i class="fill anx" id="anxBar"></i></div>
+          </div>
+          <div class="axis">
+            <div class="axis-top"><span>依恋回避</span><b id="avoPct"></b></div>
+            <div class="axis-bar"><i class="fill avo" id="avoBar"></i></div>
+          </div>
+        </div>
+        <p class="tc-summary" id="typeSummary"></p>
+      </article>
+
+      <!-- 雷达图 + 维度 -->
+      <div class="result-grid">
+        <section class="panel radar-panel">
+          <h3 class="panel-title">六维倾向雷达</h3>
+          <canvas id="radar" width="360" height="360" role="img" aria-label="六维依恋倾向雷达图"></canvas>
+        </section>
+
+        <section class="panel dims-panel">
+          <h3 class="panel-title">维度解读</h3>
+          <ul class="dim-list" id="dimList"></ul>
+        </section>
+      </div>
+
+      <!-- 深度解析 -->
+      <section class="panel deep-panel">
+        <h3 class="panel-title">这对你意味着什么</h3>
+        <div class="deep-grid" id="deepGrid"></div>
+      </section>
+
+      <!-- 建议 -->
+      <section class="panel advice-panel">
+        <h3 class="panel-title">给你的可操作建议</h3>
+        <ul class="advice-list" id="adviceList"></ul>
+      </section>
+
+      <div class="result-actions">
+        <button id="copyBtn" class="btn btn-primary" type="button">复制结果</button>
+        <button id="restartBtn" class="btn btn-ghost" type="button">重新测一次</button>
+      </div>
+      <p id="copyTip" class="copy-tip" role="status"></p>
+      <p class="result-author">— 依恋罗盘 · 测评设计与开发 By Hanhanha —</p>
+    </div>
+  </section>
+
+</main>
+
+<footer class="foot">依恋罗盘 · 基于成人依恋理论的自我探索工具，仅供参考，不构成诊断<br><span class="foot-author">By Hanhanha</span></footer>
+
+<script src="app.js"></script>
+</body>
+</html>
