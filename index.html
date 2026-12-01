@@ -52,7 +52,10 @@
       <h1 class="hero-title">你会怎样去<em>爱</em>？</h1>
       <p class="hero-sub">24 个真实恋爱场景，约 3 分钟。在每段关系情境里选出你最像的反应，测出你的依恋类型，读懂你的靠近与退缩从何而来。</p>
 
-      <button id="startBtn" class="btn btn-primary" type="button">开始测评</button>
+      <div class="hero-actions">
+        <button id="startBtn" class="btn btn-primary" type="button">开始测评</button>
+        <button id="historyBtn" class="btn btn-ghost" type="button">查看过往结果</button>
+      </div>
       <div class="hero-meta">
         <span><i></i>24 个场景</span><span><i></i>男女专属题库</span><span><i></i>结果可分享</span>
       </div>
@@ -193,6 +196,7 @@
         <button id="saveBtn" class="btn btn-primary" type="button">保存图片</button>
         <button id="shareBtn" class="btn btn-ghost" type="button">分享</button>
         <button id="restartBtn" class="btn btn-ghost" type="button">重新测一次</button>
+        <button id="backHistoryBtn" class="btn btn-ghost" type="button" hidden>返回历史</button>
       </div>
       <canvas id="shareCanvas" width="1080" height="1440" style="display:none" aria-hidden="true"></canvas>
       <p id="copyTip" class="copy-tip" role="status"></p>
@@ -211,6 +215,25 @@
           <p class="support-music">🎶 搜索 “Hanhanha” 即可找到我</p>
         </div>
       </section>
+    </div>
+  </section>
+
+  <!-- ============ 视图 4：过往结果 ============ -->
+  <section id="view-history" class="view">
+    <div class="result-wrap">
+      <div class="hist-head">
+        <div>
+          <h2 class="hist-title">过往结果</h2>
+          <p class="hist-sub" id="histSub">保存在本设备浏览器中，仅你自己可见。</p>
+        </div>
+        <button id="clearHistBtn" class="btn btn-ghost btn-sm" type="button">清空</button>
+      </div>
+      <ul class="hist-list" id="histList"></ul>
+      <p class="hist-empty" id="histEmpty" hidden>还没有历史记录，先去完成一次测评吧。</p>
+      <div class="result-actions">
+        <button id="histStartBtn" class="btn btn-primary" type="button">开始新测评</button>
+        <button id="histBackBtn" class="btn btn-ghost" type="button">返回首页</button>
+      </div>
     </div>
   </section>
 

@@ -190,7 +190,7 @@
   let idx = 0, lastResult = null, advancing = false;
 
   const $ = (id) => document.getElementById(id);
-  const views = { intro: $("view-intro"), quiz: $("view-quiz"), result: $("view-result") };
+  const views = { intro: $("view-intro"), quiz: $("view-quiz"), result: $("view-result"), history: $("view-history") };
   const gate = $("genderGate"), qBody = $("qBody");
   const optBox = $("optList");
 
@@ -305,7 +305,7 @@
     return { dimPct, anx, avo, key, counts, answered };
   }
 
-  function finish() { const s = score(); lastResult = s; renderResult(s); show("result"); }
+  function finish() { const s = score(); lastResult = s; pushHistory(s); $("backHistoryBtn").hidden = true; renderResult(s); show("result"); }
 
   /* ---------- 用户画像 ---------- */
   function persona(s) {
@@ -569,9 +569,50 @@ ${type.advice.map((a, i) => `${i + 1}. ${fill(a)}`).join("\n")}`;
     } else { download(blob); tip.textContent = "当前浏览器不支持图片分享，已改为下载，可手动发送。"; }
   });
 
+  /* ---------- 过往结果（localStorage，仅本机可见）---------- */
+  const HKEY = "ax-history";
+  function loadHist() { try { return JSON.parse(localStorage.getItem(HKEY)) || []; } catch (e) { return []; } }
+  function saveHist(list) { try { localStorage.setItem(HKEY, JSON.stringify(list.slice(0, 30))); } catch (e) {} }
+  function fmtDate(ts) { const d = new Date(ts); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0") + " " + String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0"); }
+  function pushHistory(s) {
+    const list = loadHist();
+    list.unshift({ ts: Date.now(), gender, key: s.key, anx: s.anx, avo: s.avo, dimPct: s.dimPct, counts: s.counts, answered: s.answered });
+    saveHist(list);
+  }
+  function renderHistory() {
+    const list = loadHist(), ul = $("histList"), empty = $("histEmpty");
+    $("histSub").textContent = list.length ? ("共 " + list.length + " 次记录 · 保存在本设备浏览器中，仅你自己可见。") : "保存在本设备浏览器中，仅你自己可见。";
+    ul.innerHTML = "";
+    if (!list.length) { empty.hidden = false; return; }
+    empty.hidden = true;
+    list.forEach((rec) => {
+      const type = TYPES[rec.key];
+      const li = document.createElement("li");
+      li.className = "hist-item";
+      li.innerHTML = '<div class="hi-main"><span class="hi-type">' + type.name + '</span><span class="hi-date">' + fmtDate(rec.ts) + ' · ' + (rec.gender === "male" ? "男生版" : "女生版") + '</span></div>' +
+        '<div class="hi-axes"><span>焦虑 ' + rec.anx + '%</span><span>回避 ' + rec.avo + '%</span><span class="hi-go">查看 ›</span></div>';
+      li.addEventListener("click", () => openHistoryResult(rec));
+      ul.appendChild(li);
+    });
+  }
+  function openHistoryResult(rec) {
+    gender = rec.gender;
+    lastResult = { dimPct: rec.dimPct, anx: rec.anx, avo: rec.avo, key: rec.key, counts: rec.counts, answered: rec.answered };
+    renderResult(lastResult);
+    $("backHistoryBtn").hidden = false;
+    show("result");
+  }
+
+  $("historyBtn").addEventListener("click", () => { renderHistory(); show("history"); });
+  $("backHistoryBtn").addEventListener("click", () => { renderHistory(); show("history"); });
+  $("histBackBtn").addEventListener("click", () => show("intro"));
+  $("histStartBtn").addEventListener("click", () => show("intro"));
+  $("clearHistBtn").addEventListener("click", () => { let ok = true; try { ok = confirm("确定清空本设备上的所有历史记录吗？"); } catch (e) { ok = true; } if (ok) { saveHist([]); renderHistory(); } });
+
   $("restartBtn").addEventListener("click", () => {
     gender = null; BANK = null; answers = new Array(N).fill(null); idx = 0; lastResult = null;
     document.querySelectorAll(".gchip").forEach((c) => c.classList.remove("sel"));
+    $("backHistoryBtn").hidden = true;
     $("anxBar").style.width = "0"; $("avoBar").style.width = "0";
     show("intro");
   });
