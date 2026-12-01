@@ -456,6 +456,7 @@ ${type.advice.map((a, i) => `${i + 1}. ${fill(a)}`).join("\n")}`;
   }
 
   const F = "'PingFang SC','Microsoft YaHei','Hiragino Sans GB',sans-serif";
+  const SITE_URL = "hanhanha-114514.github.io/yilianluopan";
   function buildShareCard() {
     if (!lastResult) return null;
     const s = lastResult, type = TYPES[s.key];
@@ -500,7 +501,7 @@ ${type.advice.map((a, i) => `${i + 1}. ${fill(a)}`).join("\n")}`;
     ay += 22; roundRect(ctx, ix, ay, barW, 16, 8); ctx.fillStyle = line; ctx.fill(); roundRect(ctx, ix, ay, barW * s.avo / 100, 16, 8); ctx.fillStyle = accent2; ctx.fill();
     y += axH + 40;
 
-    const radarBox = 380;
+    const radarBox = 340;
     drawRadarStatic(ctx, P + radarBox / 2 + 30, y + radarBox / 2, 150, s.dimPct, accent, line, muted);
     const tagsX = P + radarBox + 90; let tx = tagsX, ty = y + 40;
     ctx.font = "600 24px " + F; ctx.textBaseline = "middle";
@@ -515,7 +516,19 @@ ${type.advice.map((a, i) => `${i + 1}. ${fill(a)}`).join("\n")}`;
 
     ctx.fillStyle = text; ctx.font = "400 30px " + F; ctx.textAlign = "left";
     const pl = s.portrait ? wrapText(ctx, s.portrait, W - P * 2) : [];
-    pl.slice(0, 4).forEach((ln, i) => { y += 48; ctx.fillText(i === 3 && pl.length > 4 ? ln.replace(/.$/, "…") : ln, P, y); });
+    pl.slice(0, 3).forEach((ln, i) => { y += 48; ctx.fillText(i === 2 && pl.length > 3 ? ln.replace(/.$/, "…") : ln, P, y); });
+
+    // 网址 CTA（居中胶囊）
+    ctx.font = "700 30px " + F;
+    const ctaText = "访问 · " + SITE_URL;
+    const ctaW = ctx.measureText(ctaText).width + 64;
+    const ctaX = (W - ctaW) / 2, ctaY = y + 40;
+    roundRect(ctx, ctaX, ctaY, ctaW, 70, 35);
+    ctx.fillStyle = hexA(accent, dark ? 0.22 : 0.14); ctx.fill();
+    ctx.strokeStyle = hexA(accent, 0.5); ctx.lineWidth = 2; ctx.stroke();
+    ctx.fillStyle = accent; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(ctaText, W / 2, ctaY + 36);
+    ctx.textAlign = "left"; ctx.textBaseline = "alphabetic";
 
     ctx.strokeStyle = line; ctx.beginPath(); ctx.moveTo(P, H - 120); ctx.lineTo(W - P, H - 120); ctx.stroke();
     ctx.fillStyle = muted; ctx.font = "400 22px " + F; ctx.textAlign = "left"; ctx.fillText("依恋罗盘 · 自我探索工具，仅供参考，不构成诊断", P, H - 72);
