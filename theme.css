@@ -65,7 +65,8 @@
 .view.is-active .result-grid > *,
 .view.is-active .deep-panel,
 .view.is-active .advice-panel,
-.view.is-active .result-actions {
+.view.is-active .result-actions,
+.view.is-active .support-panel {
   animation: fadeup .6s cubic-bezier(.2,.7,.2,1) both;
 }
 .view.is-active .brief { animation-delay: .12s; }
@@ -76,6 +77,7 @@
 .view.is-active .deep-panel { animation-delay: .24s; }
 .view.is-active .advice-panel { animation-delay: .30s; }
 .view.is-active .result-actions { animation-delay: .36s; }
+.view.is-active .support-panel { animation-delay: .42s; }
 @keyframes fadeup { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: none; } }
 
 /* 卡片悬浮统一阴影修正 */
