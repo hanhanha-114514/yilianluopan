@@ -227,11 +227,9 @@
 
   $("qTotal").textContent = N;
 
-  /* ---------- 选项位置轮换（按题号固定，可复现）---------- */
-  function optsFor(qi) {
-    const start = qi % 4, arr = [];
-    for (let k = 0; k < 4; k++) arr.push(STYLE_OPTS[(start + k) % 4]);
-    return arr;
+  /* ---------- 选项顺序：每题统一（安全→焦虑→回避→矛盾），不再打乱 ---------- */
+  function optsFor() {
+    return STYLE_OPTS.slice();
   }
 
   /* ---------- 题目渲染 ---------- */
